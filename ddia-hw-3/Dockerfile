@@ -6,4 +6,4 @@ COPY src src
 RUN cargo build --locked --release --bins
 
 FROM debian:bookworm-slim
-COPY --from=build /build/target/release/producer /usr/local/bin/
+COPY --from=build /build/target/release/producer /build/target/release/consumer /usr/local/bin/

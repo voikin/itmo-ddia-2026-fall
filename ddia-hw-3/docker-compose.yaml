@@ -29,6 +29,8 @@ x-app: &app
 x-config: &config
   KEY_MODE: ${KEY_MODE:-user_id}
   RATE: ${RATE:-12}
+  PROCESSING_DELAY_MS: ${PROCESSING_DELAY_MS:-30}
+  COMMIT_DELAY_MS: ${COMMIT_DELAY_MS:-0}
 services:
   b1:
     <<: *broker
@@ -83,6 +85,27 @@ services:
       <<: *config
       POD: "3"
     command: ["producer"]
+  c1:
+    <<: *app
+    environment:
+      <<: *config
+      POD: "1"
+    restart: on-failure
+    command: ["consumer"]
+  c2:
+    <<: *app
+    environment:
+      <<: *config
+      POD: "2"
+    restart: on-failure
+    command: ["consumer"]
+  c3:
+    <<: *app
+    environment:
+      <<: *config
+      POD: "3"
+    restart: on-failure
+    command: ["consumer"]
 
 volumes:
   broker1:
