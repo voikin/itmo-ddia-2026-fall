@@ -31,6 +31,7 @@ x-config: &config
   RATE: ${RATE:-12}
   PROCESSING_DELAY_MS: ${PROCESSING_DELAY_MS:-30}
   COMMIT_DELAY_MS: ${COMMIT_DELAY_MS:-0}
+  GITHUB_LOGIN: ${GITHUB_LOGIN:-voikin}
 services:
   b1:
     <<: *broker
@@ -106,7 +107,11 @@ services:
       POD: "3"
     restart: on-failure
     command: ["consumer"]
-
+  verify:
+    <<: *app
+    profiles: [tools]
+    environment: *config
+    command: ["python", "verify.py"]
 volumes:
   broker1:
   broker2:

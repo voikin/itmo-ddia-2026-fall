@@ -5,5 +5,9 @@ COPY Cargo.toml Cargo.lock *.sql ./
 COPY src src
 RUN cargo build --locked --release --bins
 
-FROM debian:bookworm-slim
+FROM python:3.12-slim-bookworm
+WORKDIR /app
+RUN pip install --no-cache-dir confluent-kafka==2.8.2
 COPY --from=build /build/target/release/producer /build/target/release/consumer /usr/local/bin/
+COPY common.py verify.py *.sql ./
+ENV PYTHONUNBUFFERED=1
