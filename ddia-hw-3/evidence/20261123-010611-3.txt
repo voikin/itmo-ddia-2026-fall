@@ -1,0 +1,48 @@
+KEY_MODE=none (cumulative totals, baseline in experiment 2)
+voikin 2026-11-22T22:08:00+00:00
+1-0 seq=1..228 gaps=0 
+1-1 seq=1..186 gaps=0 
+1-2 seq=1..199 gaps=0 
+1-3 seq=1..206 gaps=0 
+2-0 seq=1..197 gaps=0 
+2-1 seq=1..199 gaps=0 
+2-2 seq=1..231 gaps=0 
+2-3 seq=1..191 gaps=0 
+3-0 seq=1..211 gaps=0 
+3-1 seq=1..210 gaps=0 
+3-2 seq=1..208 gaps=0 
+3-3 seq=1..185 gaps=0 
+generated=2451 sink=2409 dlt_unique=42 pending=0
+gaps=0 missing_ids=0 invalid=0 duplicates=0 order_violations=0
+KEY_MODE=user_id RATE=24 c2 PROCESSING_DELAY_MS=100
+voikin 2026-11-22T22:09:07+00:00
+1-0 seq=1..297 gaps=0 
+1-1 seq=1..228 gaps=0 
+1-2 seq=1..272 gaps=0 
+1-3 seq=1..260 gaps=0 
+2-0 seq=1..251 gaps=0 
+2-1 seq=1..258 gaps=0 
+2-2 seq=1..300 gaps=0 
+2-3 seq=1..248 gaps=0 
+3-0 seq=1..276 gaps=0 
+3-1 seq=1..272 gaps=0 
+3-2 seq=1..263 gaps=0 
+3-3 seq=1..242 gaps=0 
+generated=3167 sink=3117 dlt_unique=50 pending=0
+gaps=0 missing_ids=0 invalid=0 duplicates=0 order_violations=0
+KEY_MODE=none RATE=24 c2 PROCESSING_DELAY_MS=100
+voikin 2026-11-22T22:09:36+00:00
+1-0 seq=1..355 gaps=0 
+1-1 seq=1..284 gaps=0 
+1-2 seq=1..337 gaps=0 
+1-3 seq=1..320 gaps=0 
+2-0 seq=1..311 gaps=0 
+2-1 seq=1..318 gaps=0 
+2-2 seq=1..358 gaps=0 
+2-3 seq=1..307 gaps=0 
+3-0 seq=1..347 gaps=0 
+3-1 seq=1..331 gaps=0 
+3-2 seq=1..314 gaps=0 
+3-3 seq=1..298 gaps=0 
+generated=3880 sink=3818 dlt_unique=62 pending=0
+gaps=0 missing_ids=0 invalid=0 duplicates=0 order_violations=284

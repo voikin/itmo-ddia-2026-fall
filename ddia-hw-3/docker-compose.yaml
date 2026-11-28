@@ -1,0 +1,119 @@
+name: ddia-hw-3
+x-broker: &broker
+  image: apache/kafka:3.9.1
+  healthcheck:
+    test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 >/dev/null 2>&1"]
+    interval: 15s
+    timeout: 12s
+    retries: 12
+    start_period: 15s
+x-kraft: &kraft
+  CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk
+  KAFKA_PROCESS_ROLES: broker,controller
+  KAFKA_CONTROLLER_QUORUM_VOTERS: 1@b1:9093,2@b2:9093,3@b3:9093
+  KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+  KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT
+  KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+  KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+  KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 3
+  KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 500
+  KAFKA_LOG_DIRS: /var/lib/kafka/data
+  KAFKA_HEAP_OPTS: -Xms192m -Xmx384m
+x-app: &app
+  image: ddia-hw-3-app:local
+  build: .
+  volumes: [sink:/data]
+  depends_on:
+    init: {condition: service_completed_successfully}
+  stop_grace_period: 3m
+x-config: &config
+  KEY_MODE: ${KEY_MODE:-user_id}
+  RATE: ${RATE:-12}
+  PROCESSING_DELAY_MS: ${PROCESSING_DELAY_MS:-30}
+  COMMIT_DELAY_MS: ${COMMIT_DELAY_MS:-0}
+  GITHUB_LOGIN: ${GITHUB_LOGIN:-voikin}
+services:
+  b1:
+    <<: *broker
+    environment:
+      <<: *kraft
+      KAFKA_NODE_ID: "1"
+      KAFKA_LISTENERS: INTERNAL://:9092,CONTROLLER://:9093,EXTERNAL://:19092
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://b1:9092,EXTERNAL://localhost:19092
+    ports: ["127.0.0.1:19092:19092"]
+    volumes: [broker1:/var/lib/kafka/data]
+  b2:
+    <<: *broker
+    environment:
+      <<: *kraft
+      KAFKA_NODE_ID: "2"
+      KAFKA_LISTENERS: INTERNAL://:9092,CONTROLLER://:9093,EXTERNAL://:19093
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://b2:9092,EXTERNAL://localhost:19093
+    ports: ["127.0.0.1:19093:19093"]
+    volumes: [broker2:/var/lib/kafka/data]
+  b3:
+    <<: *broker
+    environment:
+      <<: *kraft
+      KAFKA_NODE_ID: "3"
+      KAFKA_LISTENERS: INTERNAL://:9092,CONTROLLER://:9093,EXTERNAL://:19094
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://b3:9092,EXTERNAL://localhost:19094
+    ports: ["127.0.0.1:19094:19094"]
+    volumes: [broker3:/var/lib/kafka/data]
+  init:
+    image: apache/kafka:3.9.1
+    depends_on:
+      b1: {condition: service_healthy}
+      b2: {condition: service_healthy}
+      b3: {condition: service_healthy}
+    volumes: [./init.sh:/init.sh:ro]
+    entrypoint: ["/bin/sh", "/init.sh"]
+  p1:
+    <<: *app
+    environment:
+      <<: *config
+      POD: "1"
+    command: ["producer"]
+  p2:
+    <<: *app
+    environment:
+      <<: *config
+      POD: "2"
+    command: ["producer"]
+  p3:
+    <<: *app
+    environment:
+      <<: *config
+      POD: "3"
+    command: ["producer"]
+  c1:
+    <<: *app
+    environment:
+      <<: *config
+      POD: "1"
+    restart: on-failure
+    command: ["consumer"]
+  c2:
+    <<: *app
+    environment:
+      <<: *config
+      POD: "2"
+    restart: on-failure
+    command: ["consumer"]
+  c3:
+    <<: *app
+    environment:
+      <<: *config
+      POD: "3"
+    restart: on-failure
+    command: ["consumer"]
+  verify:
+    <<: *app
+    profiles: [tools]
+    environment: *config
+    command: ["python", "verify.py"]
+volumes:
+  broker1:
+  broker2:
+  broker3:
+  sink:
