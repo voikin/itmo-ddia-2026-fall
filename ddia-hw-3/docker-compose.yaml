@@ -19,6 +19,16 @@ x-kraft: &kraft
   KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 500
   KAFKA_LOG_DIRS: /var/lib/kafka/data
   KAFKA_HEAP_OPTS: -Xms192m -Xmx384m
+x-app: &app
+  image: ddia-hw-3-app:local
+  build: .
+  volumes: [sink:/data]
+  depends_on:
+    init: {condition: service_completed_successfully}
+  stop_grace_period: 3m
+x-config: &config
+  KEY_MODE: ${KEY_MODE:-user_id}
+  RATE: ${RATE:-12}
 services:
   b1:
     <<: *broker
@@ -55,8 +65,27 @@ services:
       b3: {condition: service_healthy}
     volumes: [./init.sh:/init.sh:ro]
     entrypoint: ["/bin/sh", "/init.sh"]
+  p1:
+    <<: *app
+    environment:
+      <<: *config
+      POD: "1"
+    command: ["producer"]
+  p2:
+    <<: *app
+    environment:
+      <<: *config
+      POD: "2"
+    command: ["producer"]
+  p3:
+    <<: *app
+    environment:
+      <<: *config
+      POD: "3"
+    command: ["producer"]
 
 volumes:
   broker1:
   broker2:
   broker3:
+  sink:
