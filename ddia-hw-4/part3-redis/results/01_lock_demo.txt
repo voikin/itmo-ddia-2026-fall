@@ -1,0 +1,10 @@
+1. SET demo:lock 5ee5f92e NX PX 3000                    -> 'OK'   (A захватил)
+2. SET demo:lock fa4c1208 NX PX 3000                    -> None   (B не смог, лок занят)
+3. TTL demo:lock                                        -> 3   (истечет сам)
+4. EVAL <release> 1 demo:lock fa4c1208                  -> 0   (B снимает чужой, не вышло)
+5. EXISTS demo:lock                                     -> 1   (лок жив)
+6. EVAL <release> 1 demo:lock 5ee5f92e                  -> 1   (A снимает своим токеном)
+7. EXISTS demo:lock                                     -> 0   (лок снят)
+8. SET demo:lock fa4c1208 NX PX 2000                    -> 'OK'   (B захватил освободившийся)
+9. владелец завис, ждем истечения PX (2.3 с)...
+9. EXISTS demo:lock                                     -> 0   (истек по PX)

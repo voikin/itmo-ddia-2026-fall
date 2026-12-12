@@ -1,0 +1,146 @@
+# hw4 часть 1: hdfs + yarn, datagen генерит данные при старте
+
+x-hadoop-base: &hadoop-base
+  image: apache/hadoop:3.5.0
+  restart: unless-stopped
+  user: "0:0"   # образ работает от uid 1001, а volume создает root
+
+services:
+  namenode:
+    <<: *hadoop-base
+    container_name: hw4-namenode
+    hostname: hw4-namenode
+    command: ["hdfs", "namenode"]
+    environment:
+      ENSURE_NAMENODE_DIR: /data/nn
+      HADOOP_NAMENODE_OPTS: "-Xmx512m"
+    ports:
+      - "9870:9870"
+    volumes:
+      - ./config/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./config/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+      - ./config/mapred-site.xml:/opt/hadoop/etc/hadoop/mapred-site.xml:ro
+      - ./config/yarn-site.xml:/opt/hadoop/etc/hadoop/yarn-site.xml:ro
+      - ./config/capacity-scheduler.xml:/opt/hadoop/etc/hadoop/capacity-scheduler.xml:ro
+
+  datanode1:
+    <<: *hadoop-base
+    container_name: hw4-datanode1
+    hostname: hw4-datanode1
+    command: ["hdfs", "datanode"]
+    environment:
+      WAITFOR: hw4-namenode:9000
+      HADOOP_DATANODE_OPTS: "-Xmx384m"
+    volumes:
+      - ./config/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./config/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+      - ./config/mapred-site.xml:/opt/hadoop/etc/hadoop/mapred-site.xml:ro
+      - ./config/yarn-site.xml:/opt/hadoop/etc/hadoop/yarn-site.xml:ro
+      - ./config/capacity-scheduler.xml:/opt/hadoop/etc/hadoop/capacity-scheduler.xml:ro
+      - datanode1_data:/data
+
+  datanode2:
+    <<: *hadoop-base
+    container_name: hw4-datanode2
+    hostname: hw4-datanode2
+    command: ["hdfs", "datanode"]
+    environment:
+      WAITFOR: hw4-namenode:9000
+      HADOOP_DATANODE_OPTS: "-Xmx384m"
+    volumes:
+      - ./config/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./config/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+      - ./config/mapred-site.xml:/opt/hadoop/etc/hadoop/mapred-site.xml:ro
+      - ./config/yarn-site.xml:/opt/hadoop/etc/hadoop/yarn-site.xml:ro
+      - ./config/capacity-scheduler.xml:/opt/hadoop/etc/hadoop/capacity-scheduler.xml:ro
+      - datanode2_data:/data
+
+  datanode3:
+    <<: *hadoop-base
+    container_name: hw4-datanode3
+    hostname: hw4-datanode3
+    command: ["hdfs", "datanode"]
+    environment:
+      WAITFOR: hw4-namenode:9000
+      HADOOP_DATANODE_OPTS: "-Xmx384m"
+    volumes:
+      - ./config/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./config/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+      - ./config/mapred-site.xml:/opt/hadoop/etc/hadoop/mapred-site.xml:ro
+      - ./config/yarn-site.xml:/opt/hadoop/etc/hadoop/yarn-site.xml:ro
+      - ./config/capacity-scheduler.xml:/opt/hadoop/etc/hadoop/capacity-scheduler.xml:ro
+      - datanode3_data:/data
+
+  resourcemanager:
+    <<: *hadoop-base
+    container_name: hw4-resourcemanager
+    hostname: hw4-resourcemanager
+    command: ["yarn", "resourcemanager"]
+    environment:
+      WAITFOR: hw4-namenode:9000
+      YARN_RESOURCEMANAGER_OPTS: "-Xmx512m"
+    ports:
+      - "8088:8088"
+    volumes:
+      - ./config/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./config/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+      - ./config/mapred-site.xml:/opt/hadoop/etc/hadoop/mapred-site.xml:ro
+      - ./config/yarn-site.xml:/opt/hadoop/etc/hadoop/yarn-site.xml:ro
+      - ./config/capacity-scheduler.xml:/opt/hadoop/etc/hadoop/capacity-scheduler.xml:ro
+
+  nodemanager:
+    <<: *hadoop-base
+    container_name: hw4-nodemanager
+    hostname: hw4-nodemanager
+    command: ["yarn", "nodemanager"]
+    environment:
+      WAITFOR: hw4-resourcemanager:8032
+      YARN_NODEMANAGER_OPTS: "-Xmx512m"
+    volumes:
+      - ./config/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./config/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+      - ./config/mapred-site.xml:/opt/hadoop/etc/hadoop/mapred-site.xml:ro
+      - ./config/yarn-site.xml:/opt/hadoop/etc/hadoop/yarn-site.xml:ro
+      - ./config/capacity-scheduler.xml:/opt/hadoop/etc/hadoop/capacity-scheduler.xml:ro
+
+  # генерит csv ~220mb и кладет в hdfs, при повторном up пропускает генерацию
+  datagen:
+    <<: *hadoop-base
+    restart: "no"
+    container_name: hw4-datagen
+    command: ["bash", "/opt/scripts/init_hdfs.sh"]
+    environment:
+      WAITFOR: hw4-namenode:9000
+    volumes:
+      - ./config/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./config/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+      - ./config/mapred-site.xml:/opt/hadoop/etc/hadoop/mapred-site.xml:ro
+      - ./config/yarn-site.xml:/opt/hadoop/etc/hadoop/yarn-site.xml:ro
+      - ./config/capacity-scheduler.xml:/opt/hadoop/etc/hadoop/capacity-scheduler.xml:ro
+      - ./scripts:/opt/scripts:ro
+    depends_on:
+      - namenode
+      - datanode1
+      - datanode2
+      - datanode3
+
+  # запуск задачи: docker compose --profile jobs run --rm mr-job bash /opt/scripts/run_job.sh <label> <yes|no>
+  mr-job:
+    <<: *hadoop-base
+    restart: "no"
+    profiles: ["jobs"]
+    environment:
+      WAITFOR: hw4-resourcemanager:8032
+    volumes:
+      - ./config/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./config/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+      - ./config/mapred-site.xml:/opt/hadoop/etc/hadoop/mapred-site.xml:ro
+      - ./config/yarn-site.xml:/opt/hadoop/etc/hadoop/yarn-site.xml:ro
+      - ./config/capacity-scheduler.xml:/opt/hadoop/etc/hadoop/capacity-scheduler.xml:ro
+      - ./scripts:/opt/scripts:ro
+      - ./mr:/opt/mr:ro
+
+volumes:
+  datanode1_data:
+  datanode2_data:
+  datanode3_data:

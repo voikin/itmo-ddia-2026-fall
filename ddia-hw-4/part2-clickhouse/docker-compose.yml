@@ -1,0 +1,24 @@
+name: hw4-clickhouse
+
+services:
+  clickhouse:
+    image: clickhouse/clickhouse-server:24.8.14.39
+    container_name: hw4-clickhouse
+    restart: unless-stopped
+    environment:
+      CLICKHOUSE_PASSWORD: hw4-default-p4ssw0rd
+      # без этого default не имеет прав на CREATE USER/QUOTA из init-скриптов
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: 1
+    ulimits:
+      nofile:
+        soft: 262144
+        hard: 262144
+    ports:
+      - "8123:8123"
+      - "9000:9000"
+    volumes:
+      - clickhouse_data:/var/lib/clickhouse
+      - ./init:/docker-entrypoint-initdb.d:ro
+
+volumes:
+  clickhouse_data:

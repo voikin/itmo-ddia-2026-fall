@@ -1,0 +1,34 @@
+нагрузка: 8 воркеров x 8 ресурсов x 500 циклов, hold=15 мс, ttl=5000 мс, retry=5 мс
+t=  2.0s  attempts=  1632  acquired=   555  rejected=  1077  (  815/s)
+t=  4.0s  attempts=  3283  acquired=  1095  rejected=  2188  (  820/s)
+t=  6.0s  attempts=  4965  acquired=  1627  rejected=  3338  (  827/s)
+t=  8.0s  attempts=  6663  acquired=  2137  rejected=  4526  (  832/s)
+t= 10.0s  attempts=  8294  acquired=  2681  rejected=  5613  (  829/s)
+t= 12.0s  attempts=  9972  acquired=  3201  rejected=  6771  (  831/s)
+t= 14.0s  attempts= 11653  acquired=  3708  rejected=  7945  (  832/s)
+t= 16.0s  attempts= 12412  acquired=  4000  rejected=  8412  (  775/s)
+
+===== итоги =====
+время:                          16.0 c
+попыток захвата (SET NX PX):    12412 (775/с)
+  захвачено / отказов (nil):    4000 / 8412 (67.8%)
+критических секций:             4000   cs по ресурсам: [537, 504, 489, 508, 525, 490, 485, 462]
+release: ок / просрочено (PX):  4000 / 0
+нарушений взаимоисключения:     0   (viol:*)
+остаточных lock:* ключей:       0
+acquire латентность:  p50=0.14 p95=0.42 p99=0.70 max=2.72 мс
+release латентность:   p50=0.14 p95=0.39 p99=0.67 max=2.88 мс
+команд: ~24412 (SET=12412, EVAL=8000, INCR=4000)
+=================
+# Commandstats
+cmdstat_incr:calls=8000,usec=19674,usec_per_call=2.46,rejected_calls=0,failed_calls=0
+cmdstat_eval:calls=8002,usec=152107,usec_per_call=19.01,rejected_calls=0,failed_calls=0
+cmdstat_exists:calls=3,usec=17,usec_per_call=5.67,rejected_calls=0,failed_calls=0
+cmdstat_del:calls=4002,usec=8003,usec_per_call=2.00,rejected_calls=0,failed_calls=0
+cmdstat_get:calls=4018,usec=5301,usec_per_call=1.32,rejected_calls=0,failed_calls=0
+cmdstat_config|get:calls=1,usec=6,usec_per_call=6.00,rejected_calls=0,failed_calls=0
+cmdstat_decr:calls=4000,usec=3386,usec_per_call=0.85,rejected_calls=0,failed_calls=0
+cmdstat_keys:calls=5,usec=20,usec_per_call=4.00,rejected_calls=0,failed_calls=0
+cmdstat_ttl:calls=1,usec=0,usec_per_call=0.00,rejected_calls=0,failed_calls=0
+cmdstat_ping:calls=16,usec=34,usec_per_call=2.12,rejected_calls=0,failed_calls=0
+cmdstat_set:calls=12415,usec=34495,usec_per_call=2.78,rejected_calls=0,failed_calls=0

@@ -1,0 +1,2 @@
+$ hdfs dfs -cat /data/events.csv | wc -l
+4400001
