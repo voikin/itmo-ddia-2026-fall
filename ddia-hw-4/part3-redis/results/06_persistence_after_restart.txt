@@ -1,0 +1,51 @@
+$ redis-cli SET hw4:aof-test "before-restart"
+OK
+$ docker compose restart redis
+ Container hw4-redis Restarting 
+ Container hw4-redis Started 
+$ redis-cli GET hw4:aof-test
+before-restart
+
+$ redis-cli INFO persistence
+# Persistence
+loading:0
+async_loading:0
+current_cow_peak:0
+current_cow_size:0
+current_cow_size_age:0
+current_fork_perc:0.00
+current_save_keys_processed:0
+current_save_keys_total:0
+rdb_changes_since_last_save:67
+rdb_bgsave_in_progress:0
+rdb_last_save_time:1797103641
+rdb_last_bgsave_status:ok
+rdb_last_bgsave_time_sec:-1
+rdb_current_bgsave_time_sec:-1
+rdb_saves:0
+rdb_last_cow_size:0
+rdb_last_load_keys_expired:0
+rdb_last_load_keys_loaded:52
+aof_enabled:1
+aof_rewrite_in_progress:0
+aof_rewrite_scheduled:0
+aof_last_rewrite_time_sec:-1
+aof_current_rewrite_time_sec:-1
+aof_last_bgrewrite_status:ok
+aof_rewrites:0
+aof_rewrites_consecutive_failures:0
+aof_last_write_status:ok
+aof_last_cow_size:0
+module_fork_in_progress:0
+module_fork_last_cow_size:0
+aof_current_size:56244295
+aof_base_size:1717047
+aof_pending_rewrite:0
+aof_buffer_length:0
+aof_pending_bio_fsync:0
+aof_delayed_fsync:0
+$ docker compose exec redis ls -lh /data/appendonlydir
+total 54M    
+-rw-------    1 redis    redis       1.6M Dec 12 19:27 appendonly.aof.2.base.rdb
+-rw-------    1 redis    redis      52.0M Dec 12 19:27 appendonly.aof.2.incr.aof
+-rw-------    1 redis    redis         88 Dec 12 19:27 appendonly.aof.manifest

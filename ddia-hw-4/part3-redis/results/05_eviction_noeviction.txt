@@ -1,0 +1,7 @@
+maxmemory=268435456, policy=noeviction, used=1.20M
+записано 49 ключей по 4 МиБ, used=307.17M, dbsize=65
+дальше SET отклонен:
+  OOM command not allowed when used memory > 'maxmemory'.
+GET big:0 -> 4194304 байт (чтение работает)
+SET ... NX PX -> 'OK' (локи работают)
+после DEL big:* (49 ключей): SET -> 'OK', used=62.19M

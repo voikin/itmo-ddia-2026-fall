@@ -1,0 +1,33 @@
+name: hw4-redis
+
+services:
+  redis:
+    image: redis:7.2.7-alpine
+    container_name: hw4-redis
+    restart: unless-stopped
+    command: ["redis-server", "/usr/local/etc/redis/redis.conf"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - ./redis.conf:/usr/local/etc/redis/redis.conf:ro
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  # python для скриптов, запускается вручную:
+  # docker compose --profile tools run --rm bench python lock_bench.py
+  bench:
+    image: python:3.12-alpine
+    profiles: ["tools"]
+    working_dir: /opt/scripts
+    volumes:
+      - ./scripts:/opt/scripts:ro
+    depends_on:
+      redis:
+        condition: service_healthy
+
+volumes:
+  redis_data:
